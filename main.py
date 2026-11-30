@@ -1139,6 +1139,7 @@ class GroqPool:
         self._clients: Dict[str, Any] = {}
         self.chat = types.SimpleNamespace(completions=types.SimpleNamespace(create=self._create))
         self.models = types.SimpleNamespace(list=self._list)
+        self.audio = types.SimpleNamespace(transcriptions=types.SimpleNamespace(create=self._transcribe))
 
     def _begin(self, n: int) -> int:
         with self._lock:
@@ -1177,6 +1178,9 @@ class GroqPool:
 
     async def _list(self, **kw):
         return await self._call(lambda c: c.models.list(**kw))
+
+    async def _transcribe(self, **kw):
+        return await self._call(lambda c: c.audio.transcriptions.create(**kw))
 
 
 _pool = GroqPool()
@@ -3289,6 +3293,47 @@ async def speak_turn(req: SpeakTurnRequest):
         model_used=last_model_used.get() or None,
     )
     return payload
+
+
+STT_MODELS = ("whisper-large-v3-turbo", "whisper-large-v3")
+STT_MAX_BYTES = 8 * 1024 * 1024
+STT_LANGS = {"ar": "ar", "ar-DZ": "ar", "en": "en", "en-US": "en", "fr": "fr", "fr-FR": "fr"}
+
+
+@app.post("/api/transcribe")
+async def transcribe_audio(audio: UploadFile = File(...), language: str = Form("")):
+    """Speech-to-text through Groq Whisper: a fallback for browsers without Web Speech (e.g. Brave)."""
+    data = await audio.read()
+    if len(data) < 800:
+        raise HTTPException(400, "The recording was empty. Hold the mic a little longer and speak.")
+    if len(data) > STT_MAX_BYTES:
+        raise HTTPException(413, "The recording is too long. Keep it under about a minute.")
+    name = (audio.filename or "speech.webm")[:60]
+    kw: Dict[str, Any] = {"response_format": "json", "temperature": 0.0}
+    lang = STT_LANGS.get((language or "").strip())
+    if lang:
+        kw["language"] = lang
+    client = get_client()
+    last: Optional[Exception] = None
+    for model in STT_MODELS:
+        try:
+            res = await client.audio.transcriptions.create(file=(name, data), model=model, **kw)
+            text = (getattr(res, "text", None) or (res.get("text") if isinstance(res, dict) else "") or "").strip()
+            if not text:
+                raise HTTPException(422, "I could not hear any speech. Try again closer to the mic.")
+            return {"text": text[:MAX_SPEAK_TEXT], "model_used": model}
+        except HTTPException:
+            raise
+        except groq.APIStatusError as exc:
+            last = exc
+            if exc.status_code in (404, 413, 429):
+                continue
+            break
+        except groq.APIError as exc:
+            last = exc
+            break
+    log.warning("Transcription failed: %s", last)
+    raise HTTPException(502, "Voice transcription is unavailable right now. Please type your sentence instead.")
 
 
 class TtsRequest(BaseModel):

@@ -1240,6 +1240,55 @@ html.land #workspaceApp { display:none !important; }
 #rs-tree svg { max-width:100%; }
 /* ===== English-focus build: non-language studios hidden from the UI ===== */
 #nav [data-nav="code"], #nav [data-nav="research"], .qa[data-go="code"], .qa[data-go="research"], [data-act="domain"][data-domain="stem"], #tabbar [data-tabws="code"] { display:none !important; }
+/* ===== Speak Studio ===== */
+.sp-wrap { max-width:940px; margin:0 auto; padding:1rem; display:grid; gap:1rem; }
+@media (min-width:1024px) { .sp-wrap { padding:1.5rem; } }
+.sp-scn { display:grid; gap:.7rem; grid-template-columns:repeat(3, minmax(0,1fr)); }
+@media (max-width:700px) { .sp-scn { grid-template-columns:1fr; } }
+.sp-card { text-align:left; border:1px solid var(--line); background:var(--fill); border-radius:1rem; padding:.9rem 1rem; display:flex; gap:.7rem; align-items:flex-start; transition:all .15s; color:var(--text-b); }
+.sp-card:hover { border-color:var(--line-strong); background:var(--fill-hover); }
+.sp-card.on { border-color:#00B4FF; background:rgba(0,180,255,.12); box-shadow:0 0 24px -10px rgba(0,180,255,.7); }
+.sp-card .ic { flex:none; width:2.3rem; height:2.3rem; border-radius:.7rem; display:flex; align-items:center; justify-content:center; background:rgba(0,180,255,.16); color:#38BDF8; }
+.sp-card b { display:block; color:var(--text-h); font-size:.9rem; } .sp-card span.d { display:block; font-size:.76rem; margin-top:.15rem; color:var(--faint); line-height:1.4; }
+.sp-opts { display:flex; flex-wrap:wrap; gap:.9rem 1.4rem; align-items:center; }
+.sp-opts .lab { font-size:.72rem; font-weight:700; color:var(--faint); margin-bottom:.25rem; display:block; }
+.sp-chat { display:flex; flex-direction:column; gap:.8rem; min-height:14rem; max-height:62vh; overflow-y:auto; padding:.2rem; scroll-behavior:smooth; }
+.sp-msg { max-width:88%; border-radius:1rem; padding:.7rem .9rem; font-size:.93rem; line-height:1.55; overflow-wrap:anywhere; }
+.sp-msg.partner { align-self:flex-start; background:var(--fill); border:1px solid var(--line); color:var(--text-h); border-top-left-radius:.3rem; }
+.sp-msg.user { align-self:flex-end; background:linear-gradient(135deg,#2563eb,#0284c7); color:#fff; border-top-right-radius:.3rem; }
+.sp-msg .who { display:block; font-size:.66rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; opacity:.75; margin-bottom:.2rem; }
+.sp-msg .say { margin-top:.45rem; display:inline-flex; }
+.sp-coach { align-self:stretch; border:1px solid rgba(251,191,36,.4); background:rgba(251,191,36,.07); border-radius:1rem; padding:.85rem 1rem; display:grid; gap:.65rem; font-size:.86rem; line-height:1.6; }
+.sp-coach .row { display:grid; gap:.2rem; }
+.sp-coach .k { font-size:.66rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--am-t); }
+.sp-nat { font-size:1.05rem; font-weight:700; color:var(--text-h); }
+.sp-fix { border-inline-start:3px solid #F87171; background:rgba(248,113,113,.08); border-radius:.6rem; padding:.45rem .7rem; }
+.sp-fix .from { color:#FCA5A5; text-decoration:line-through; } .sp-fix .to { color:#6EE7B7; font-weight:700; }
+.sp-fix .kind { font-size:.62rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:.05rem .4rem; border-radius:99px; border:1px solid var(--line-strong); color:var(--faint); margin-inline-start:.4rem; }
+.sp-fix .kind.lit { color:#FBBF24; border-color:rgba(251,191,36,.6); }
+.sp-trap { border-inline-start:3px solid #FBBF24; background:rgba(251,191,36,.12); border-radius:.6rem; padding:.5rem .75rem; }
+.sp-good { border-inline-start:3px solid #34D399; background:rgba(16,185,129,.1); border-radius:.6rem; padding:.45rem .7rem; color:var(--em-t); font-weight:600; }
+.sp-chips { display:flex; flex-wrap:wrap; gap:.4rem; }
+.sp-chip { font-size:.78rem; font-weight:600; padding:.3rem .7rem; border-radius:99px; border:1px solid var(--line-strong); background:var(--fill); color:var(--text-b); }
+button.sp-chip:hover { border-color:#00B4FF; color:var(--text-h); }
+.sp-score { display:inline-flex; align-items:center; gap:.3rem; font:800 .8rem 'JetBrains Mono',monospace; padding:.15rem .6rem; border-radius:99px; background:rgba(0,180,255,.14); color:#38BDF8; border:1px solid rgba(0,180,255,.4); }
+.sp-bar { display:flex; gap:.5rem; align-items:flex-end; }
+.sp-bar textarea { flex:1; min-height:3.1rem; max-height:9rem; }
+.sp-mic { flex:none; width:3.1rem; height:3.1rem; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid rgba(0,180,255,.55); background:rgba(0,180,255,.14); color:#38BDF8; transition:all .15s; }
+.sp-mic:hover { background:rgba(0,180,255,.26); }
+.sp-mic.live { background:#EF4444; border-color:#FCA5A5; color:#fff; animation:spPulse 1.2s ease-out infinite; }
+@keyframes spPulse { 0% { box-shadow:0 0 0 0 rgba(239,68,68,.6); } 100% { box-shadow:0 0 0 16px rgba(239,68,68,0); } }
+.sp-board { display:grid; gap:.6rem; grid-template-columns:repeat(4, minmax(0,1fr)); }
+@media (max-width:700px) { .sp-board { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.sp-m { border:1px solid var(--line); border-radius:.9rem; padding:.7rem .8rem; background:var(--fill); }
+.sp-m .l { font-size:.66rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--faint); }
+.sp-m .v { margin-top:.25rem; font:800 1.15rem 'JetBrains Mono',monospace; color:var(--text-h); display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem; }
+.sp-m .v i { font-style:normal; color:var(--faint); font-size:.8rem; } .sp-m .d { font-size:.72rem; font-weight:800; margin-top:.15rem; } .sp-m .d.up { color:#34D399; } .sp-m .d.down { color:#F87171; } .sp-m .d.flat { color:var(--faint); }
+.sp-prog { display:grid; gap:.5rem; } .sp-prow { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.6rem; align-items:center; padding:.55rem .8rem; border:1px solid var(--line); border-radius:.8rem; background:var(--fill); font-size:.85rem; }
+.sp-typing { display:inline-flex; gap:.25rem; } .sp-typing i { width:.4rem; height:.4rem; border-radius:50%; background:#38BDF8; animation:spDot 1s infinite; } .sp-typing i:nth-child(2) { animation-delay:.15s; } .sp-typing i:nth-child(3) { animation-delay:.3s; }
+@keyframes spDot { 0%,80%,100% { opacity:.25; transform:translateY(0); } 40% { opacity:1; transform:translateY(-3px); } }
+@media (prefers-reduced-motion:reduce) { .sp-mic.live, .sp-typing i { animation:none; } }
+
 </style>
 <script>try{if(!localStorage.getItem("nexascholar.seen"))document.documentElement.classList.add("land")}catch(e){document.documentElement.classList.add("land")}</script>
 </head>
@@ -1254,9 +1303,9 @@ html.land #workspaceApp { display:none !important; }
       <div class="l-top"><div class="l-logo"><b>N</b>NexaScholar AI</div><button class="l-pill ghost sm" data-land="enter">Open Workspace</button></div>
     </div>
     <div class="l-wrap l-center">
-      <h1 class="l-h1">Speak with confidence. Write like a scholar.</h1>
-      <p class="l-sub">Master English for university and your career: adaptive CEFR placement from A1 to C2, level-aware lessons, sentence deconstruction, academic writing feedback, and a live AI speaking coach for pitches and presentations.</p>
-      <div class="l-cta"><button class="l-pill solid" data-land="enter">Launch Workspace &#8599;</button><button class="l-pill ghost" data-land="sample">Try a sample sentence</button></div>
+      <h1 class="l-h1">Stop translating in your head. Start speaking.</h1>
+      <p class="l-sub">Talk in Darija, Arabic or French and get the natural English back. Practise interviews, conversations with visitors and everyday situations with an AI partner that corrects your mistakes, shows where word-for-word translation goes wrong, and tracks your progress.</p>
+      <div class="l-cta"><button class="l-pill solid" data-land="enter">Launch Workspace &#8599;</button><button class="l-pill ghost" data-land="sample">Start speaking</button></div>
     </div>
     <button class="l-scroll" data-land="scroll" aria-label="Scroll down"><span>Scroll down</span><span class="l-mouse"></span></button>
   </section>
@@ -1266,6 +1315,7 @@ html.land #workspaceApp { display:none !important; }
       <div class="l-eye">EXPLORE NEXASCHOLAR</div>
       <h2 class="l-h2">Start with a studio</h2>
       <div class="l-grid">
+        <button class="l-card l-glass" data-land="go" data-go="speak"><span class="ic"><i data-lucide="mic" class="w-5 h-5"></i></span><h3>Speak Studio</h3><p>Talk with an AI partner by mic or text; get corrections and natural English</p><span class="go">Start speaking &#8594;</span></button>
         <button class="l-card l-glass" data-land="go" data-go="lab" data-tab="level_lesson"><span class="ic"><i data-lucide="graduation-cap" class="w-5 h-5"></i></span><h3>CEFR Level Lessons</h3><p>Grammar and academic vocabulary lessons with drills, A1 to C2</p><span class="go">Open lessons &#8594;</span></button>
         <button class="l-card l-glass" data-land="go" data-go="lab" data-tab="upgrade"><span class="ic"><i data-lucide="wand-sparkles" class="w-5 h-5"></i></span><h3>Academic Writing Upgrade</h3><p>Colour-coded feedback that lifts your draft to a higher level</p><span class="go">Open studio &#8594;</span></button>
         <button class="l-card l-glass" data-land="go" data-go="pres"><span class="ic"><i data-lucide="presentation" class="w-5 h-5"></i></span><h3>Presentations &amp; Pitch Studio</h3><p>Live AI speaking coach, teleprompter &amp; delivery feedback</p><span class="go">Open studio &#8594;</span></button>
@@ -1277,7 +1327,7 @@ html.land #workspaceApp { display:none !important; }
   <section class="l-sec" id="land-s3">
     <div class="l-wrap">
       <div class="l-eye">HOW IT WORKS</div>
-      <h2 class="l-h2">From first test to confident delivery</h2>
+      <h2 class="l-h2">From fear of mistakes to fluent replies</h2>
       <div class="l-flow">
         <div class="l-sticky"><div class="l-radar" id="land-radar" aria-hidden="true">
           <div class="l-ring r1"></div><div class="l-ring r2"></div>
@@ -1290,9 +1340,9 @@ html.land #workspaceApp { display:none !important; }
           <div class="l-core">NexaScholar<br>Core<small>English engine</small></div>
         </div></div>
         <div id="land-steps">
-          <div class="l-step on" data-step="1"><div class="n">01</div><div class="k">Place &amp; Diagnose</div><p>Take the adaptive A1&ndash;C2 placement exam to find your true English level.</p></div>
-          <div class="l-step" data-step="2"><div class="n">02</div><div class="k">Learn &amp; Refine</div><p>Deconstruct hard sentences, study CEFR lessons, and upgrade your academic writing with colour-coded feedback.</p></div>
-          <div class="l-step" data-step="3"><div class="n">03</div><div class="k">Speak &amp; Deliver</div><p>Rehearse with a live AI speaking and pitch coach, then lock it in with spaced repetition and CEFR exams.</p></div>
+          <div class="l-step on" data-step="1"><div class="n">01</div><div class="k">Speak freely</div><p>Pick a situation and answer by mic or keyboard in the language that comes naturally.</p></div>
+          <div class="l-step" data-step="2"><div class="n">02</div><div class="k">See the natural English</div><p>Get the corrected sentence, the literal-translation trap, and formal and friendly alternatives.</p></div>
+          <div class="l-step" data-step="3"><div class="n">03</div><div class="k">Measure your progress</div><p>Compare your first reply with your latest: score, mistakes, literal translations and reply time.</p></div>
         </div>
       </div>
       <div class="l-foot"><button class="l-pill solid" data-land="enter">Launch Workspace &#8599;</button></div>
@@ -1318,6 +1368,7 @@ html.land #workspaceApp { display:none !important; }
     </div>
     <nav id="nav" class="px-2 pb-2" aria-label="Sections">
       <div class="nav-h">English &amp; Communication</div>
+      <button class="nav-i" data-nav="speak" data-tone="co"><i data-lucide="mic" class="w-4 h-4"></i>Speak Studio</button>
       <button class="nav-i" data-nav="lab" data-tab="level_lesson" data-tone="am"><i data-lucide="graduation-cap" class="w-4 h-4"></i>CEFR Level Lessons</button>
       <button class="nav-i" data-nav="lab" data-tab="deconstruct" data-tone="am"><i data-lucide="scan-text" class="w-4 h-4"></i>Sentence Deconstructor</button>
       <button class="nav-i" data-nav="lab" data-tab="upgrade" data-tone="am"><i data-lucide="wand-sparkles" class="w-4 h-4"></i>Academic Writing Upgrade</button>
@@ -1567,6 +1618,41 @@ html.land #workspaceApp { display:none !important; }
       </section>
 
       <!-- ========== PRESENTATIONS & PITCH STUDIO ========== -->
+      <!-- ========== SPEAK STUDIO ========== -->
+      <section id="ws-speak" class="ws-root hidden" data-ws="speak">
+        <div class="sp-wrap">
+          <div class="card p-5">
+            <div class="eyebrow mb-1">Speak Without Fear</div>
+            <h2 class="font-bold text-lg">Stop translating in your head. Start speaking.</h2>
+            <p class="text-sm text-slate-400 mt-1">Talk in Darija, Arabic, French or English. Your AI partner replies, then shows the natural English, your corrections, and why a word-for-word translation fails.</p>
+            <div class="sp-scn mt-4" id="sp-scn" role="group" aria-label="Choose a speaking situation">
+              <button class="sp-card" data-act="sp-scn" data-v="interview"><span class="ic"><i data-lucide="briefcase" class="w-4 h-4"></i></span><span><b>Internship interview</b><span class="d">Introduce yourself and answer a recruiter.</span></span></button>
+              <button class="sp-card" data-act="sp-scn" data-v="tourist"><span class="ic"><i data-lucide="globe" class="w-4 h-4"></i></span><span><b>Chat with a visitor</b><span class="d">Welcome a tourist or a foreign friend to Algeria.</span></span></button>
+              <button class="sp-card" data-act="sp-scn" data-v="service"><span class="ic"><i data-lucide="shopping-bag" class="w-4 h-4"></i></span><span><b>Shop, restaurant, transport</b><span class="d">Everyday situations: ordering, buying, asking the way.</span></span></button>
+            </div>
+            <div class="sp-opts mt-4">
+              <div><span class="lab">I will speak</span><div class="seg" id="sp-lang" role="group" aria-label="Speech language"><button data-act="sp-lang" data-v="ar-DZ">Darija / Arabic</button><button data-act="sp-lang" data-v="en-US">English</button><button data-act="sp-lang" data-v="fr-FR">French</button></div></div>
+              <div><span class="lab">Explain in</span><div class="seg" id="sp-exp" role="group" aria-label="Explanation language"><button data-act="sp-exp" data-v="arabic">Arabic</button><button data-act="sp-exp" data-v="english">English</button><button data-act="sp-exp" data-v="french">French</button></div></div>
+              <div><span class="lab">Partner voice</span><div class="seg" id="sp-auto" role="group" aria-label="Partner voice"><button data-act="sp-auto" data-v="1">Auto-play</button><button data-act="sp-auto" data-v="0">Off</button></div></div>
+            </div>
+          </div>
+          <div class="card p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3"><h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="messages-square" class="w-4 h-4 text-cobalt"></i><span id="sp-title">Conversation</span></h3>
+              <div class="flex gap-2"><button class="btn-ghost" data-act="sp-restart"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Restart</button><button class="btn-primary" style="padding:.45rem .85rem;font-size:.78rem" data-act="sp-finish"><i data-lucide="flag" class="w-3.5 h-3.5"></i>Finish &amp; save</button></div></div>
+            <div id="sp-chat" class="sp-chat" aria-live="polite"></div>
+            <div id="sp-hint" class="sp-chips mt-3"></div>
+            <div class="sp-bar mt-3">
+              <button id="sp-mic" class="sp-mic" data-act="sp-mic" aria-label="Speak with the microphone" title="Speak"><i data-lucide="mic" class="w-5 h-5"></i></button>
+              <textarea id="sp-in" class="fld" rows="2" maxlength="700" placeholder="Speak with the mic, or type in Darija, Arabic, French or English..."></textarea>
+              <button id="sp-send" class="btn-primary" data-act="sp-send" style="height:3.1rem"><i data-lucide="send" class="w-4 h-4"></i><span class="hidden sm:inline">Send</span></button>
+            </div>
+            <p id="sp-micnote" class="text-[11px] text-slate-500 mt-2"></p>
+          </div>
+          <div class="card p-5" id="sp-boardcard"><h3 class="font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="trending-up" class="w-4 h-4 text-emerald"></i>Your improvement: first reply vs latest reply</h3><div id="sp-board"></div></div>
+          <div class="card p-5"><h3 class="font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="list-checks" class="w-4 h-4 text-amber"></i>Progress across situations</h3><div id="sp-prog" class="sp-prog"></div></div>
+        </div>
+      </section>
+
       <section id="ws-pres" class="ws-root hidden" data-ws="pres">
         <div class="pres-grid">
           <aside class="pres-in no-print">
@@ -1604,6 +1690,7 @@ html.land #workspaceApp { display:none !important; }
 
 <!-- ================= MOBILE BOTTOM TAB BAR (<= 768px) ================= -->
 <nav id="tabbar" class="no-print" aria-label="App navigation">
+  <button data-tabws="speak"><i data-lucide="mic"></i><span>Speak</span></button>
   <button data-tabws="lab"><i data-lucide="languages"></i><span>English</span></button>
   <button data-tabws="pres"><i data-lucide="presentation"></i><span>Pitch</span></button>
   <button data-tabws="dash"><i data-lucide="house"></i><span>Home</span></button>
@@ -2243,7 +2330,7 @@ function loadSubjectArea() {
 }
 
 /* Each studio keeps its own active session, inputs, chat, diagram and deck state. */
-const state = { ws: 'lab', lab: 'level_lesson' };                    // English build: always open on CEFR Level Lessons
+const state = { ws: 'speak', lab: 'level_lesson' };                    // English build: always open on CEFR Level Lessons
 const W = {
   paper: { activeId: null, files: [], busy: false, chatBusy: false, abort: null, deckIdx: 0, lex: ls.get('nexascholar.lex') === 'deck' ? 'deck' : 'grid', tick: null,
            domain: loadSubjectArea(), reg: 'academic' },
@@ -2285,7 +2372,7 @@ function renderHistory() {
 
 function abortChat(ws) { const w = W[ws]; if (w.abort) { try { w.abort.abort(); } catch (e) { /* ignore */ } } }
 
-const TITLES = { dash: 'Dashboard', paper: 'Paper & Concepts Studio', code: 'Code & Logic Studio', pres: 'Presentations & Pitch Studio', research: 'Research Plan Architect', lab: 'English Proficiency Wing' };
+const TITLES = { dash: 'Dashboard', paper: 'Paper & Concepts Studio', code: 'Code & Logic Studio', speak: 'Speak Studio', pres: 'Presentations & Pitch Studio', research: 'Research Plan Architect', lab: 'English Proficiency Wing' };
 function setWorkspace(ws, tab) {
   if (window.__land) landingHide();
   if (ws !== state.ws) stopAllSpeech();
@@ -2295,9 +2382,10 @@ function setWorkspace(ws, tab) {
   $$('#nav .nav-i').forEach(b => b.classList.toggle('active', b.dataset.nav === ws && (ws !== 'lab' || b.dataset.tab === state.lab)));
   document.body.dataset.ws = ws;
   $('#view-title').textContent = ws === 'lab' ? LAB_META[state.lab].title : TITLES[ws];
-  $('#new-label').textContent = ws === 'lab' ? 'Clear result' : ws === 'pres' ? 'New deck' : ws === 'research' ? 'New plan' : 'New Analysis';
+  $('#new-label').textContent = ws === 'lab' ? 'Clear result' : ws === 'speak' ? 'Restart' : ws === 'pres' ? 'New deck' : ws === 'research' ? 'New plan' : 'New Analysis';
   if (ws === 'dash') renderDash();
   if (window.__srs) srsPaint();
+  if (ws === 'speak' && window.__sp) renderSpeak();
   if (ws === 'pres' && window.__v41) renderPres();
   if (ws === 'research' && window.__rs) renderResearch();
   if (ws === 'lab') renderLab();
@@ -2329,6 +2417,7 @@ function deleteSession(id) {
 function newAnalysis() {
   if (state.ws === 'dash') return setWorkspace('paper');
   if (state.ws === 'lab') return labReset();
+  if (state.ws === 'speak') { spReset(); return renderSpeak(); }
   if (state.ws === 'pres') return presReset();
   if (state.ws === 'research') return rsReset();
   const ws = state.ws;
@@ -4572,9 +4661,7 @@ function landStep(n) {
 }
 function landEnter(ws, tab) { landingHide(); setWorkspace(ws || state.ws || 'dash', tab); }
 function landSample() {
-  landingHide(); setWorkspace('lab', 'deconstruct');
-  labAct('lab-sample');
-  if (!L.busy) labRun();
+  landingHide(); setWorkspace('speak');
 }
 landEl.addEventListener('click', e => {
   const el = e.target.closest('[data-land]'); if (!el) return;
@@ -4719,6 +4806,146 @@ $('#ws-research').addEventListener('submit', e => { if (e.target.id === 'rs-ask'
 rsLoad(); window.__rs = true; if (state.ws === 'research') renderResearch();
 
 presLoad(); window.__v41 = true; if (state.ws === 'pres') renderPres();
+
+/* =====================================================================
+   Speak Studio: POST /api/speak-turn. Darija/Arabic/French/English in, natural English + corrections out.
+   ===================================================================== */
+const SP_KEY = 'nexascholar.speak.v1';
+const SP_SCN = {
+  interview: { title: 'Internship interview', open: "Good morning, and thanks for coming in. Please take a seat. Could you tell me a little about yourself?" },
+  tourist: { title: 'Chat with a visitor', open: "Hi there! I just arrived in Algeria and I'm a bit lost. Do you speak English? Could you recommend a nice place to eat around here?" },
+  service: { title: 'Shop, restaurant, transport', open: "Hello, welcome! How can I help you today?" }
+};
+const SP_KIND = { grammar: 'Grammar', word_choice: 'Word choice', literal_translation: 'Literal translation', word_order: 'Word order', pronunciation: 'Pronunciation' };
+const SP = { scenario: 'interview', speechLang: 'ar-DZ', explain: 'arabic', auto: true, log: [], history: [], metrics: [], busy: false, t0: Date.now(), rec: null, boards: {} };
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function spLoad() {
+  try {
+    const o = JSON.parse(ls.get(SP_KEY) || 'null'); if (!o) return;
+    if (SP_SCN[o.scenario]) SP.scenario = o.scenario;
+    if (['ar-DZ', 'en-US', 'fr-FR'].includes(o.speechLang)) SP.speechLang = o.speechLang;
+    if (['arabic', 'english', 'french'].includes(o.explain)) SP.explain = o.explain;
+    if (typeof o.auto === 'boolean') SP.auto = o.auto;
+    if (o.boards && typeof o.boards === 'object') SP.boards = o.boards;
+  } catch (e) { /* ignore */ }
+}
+const spSave = () => ls.set(SP_KEY, JSON.stringify({ scenario: SP.scenario, speechLang: SP.speechLang, explain: SP.explain, auto: SP.auto, boards: SP.boards }));
+function spReset() {
+  if (SP.rec) { try { SP.rec.abort(); } catch (e) { /* ignore */ } }
+  SP.log = [{ role: 'partner', text: SP_SCN[SP.scenario].open }]; SP.history = [{ role: 'assistant', content: SP_SCN[SP.scenario].open }];
+  SP.metrics = []; SP.t0 = Date.now(); SP.busy = false;
+}
+function spPaintOpts() {
+  $$('#sp-scn .sp-card').forEach(b => b.classList.toggle('on', b.dataset.v === SP.scenario));
+  $$('#sp-lang button').forEach(b => b.classList.toggle('active', b.dataset.v === SP.speechLang));
+  $$('#sp-exp button').forEach(b => b.classList.toggle('active', b.dataset.v === SP.explain));
+  $$('#sp-auto button').forEach(b => b.classList.toggle('active', (b.dataset.v === '1') === SP.auto));
+  $('#sp-title').textContent = SP_SCN[SP.scenario].title;
+  $('#sp-micnote').textContent = SpeechRec ? 'The mic needs permission in your browser. Pick the language you will speak, press the mic, and send when you are happy with the text.' : 'Voice input works in Chrome or Edge. In this browser, type your sentence instead.';
+  $('#sp-mic').classList.toggle('hidden', !SpeechRec);
+}
+const spRtl = (t) => /[؀-ۿ]/.test(t) ? ' dir="rtl"' : ' dir="auto"';
+function spCoachHtml(d) {
+  const fixes = (d.corrections || []).map(c => `<div class="sp-fix"><div><span class="from">${esc(c.original)}</span> &rarr; <span class="to">${esc(c.fixed)}</span><span class="kind ${c.kind === 'literal_translation' ? 'lit' : ''}">${esc(SP_KIND[c.kind] || c.kind)}</span></div>${c.why ? `<div${spRtl(c.why)} class="text-[13px] text-slate-400 mt-0.5">${esc(c.why)}</div>` : ''}</div>`).join('');
+  const lang = { darija: 'Darija', arabic: 'Arabic', french: 'French', mixed: 'Mixed', english: 'English' }[d.detected_input] || d.detected_input;
+  return `<div class="sp-coach fade-in">
+    <div class="flex items-center justify-between gap-2"><span class="k">Coach &middot; you spoke ${esc(lang)}</span><span class="sp-score" title="How natural and correct your English was">${d.score}/10</span></div>
+    ${d.understood_meaning ? `<div class="row"><span class="k">You meant</span><div${spRtl(d.understood_meaning)}>${esc(d.understood_meaning)}</div></div>` : ''}
+    <div class="row"><span class="k">Say it like this</span><div class="sp-nat">${esc(d.natural_english)} <button class="listen" data-act="sp-say" data-t="${esc(d.natural_english)}" aria-label="Listen"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button></div></div>
+    ${d.literal_trap ? `<div class="sp-trap"><span class="k">Literal translation trap</span><div${spRtl(d.literal_trap)}>${esc(d.literal_trap)}</div></div>` : ''}
+    ${fixes ? `<div class="row"><span class="k">Corrections</span><div class="grid gap-1.5">${fixes}</div></div>` : '<div class="sp-good">No mistakes in your English. Well done!</div>'}
+    ${(d.formal_version || d.friendly_version) ? `<div class="row"><span class="k">Other ways to say it</span><div class="sp-chips">${d.formal_version ? `<span class="sp-chip"><b>Formal:</b> ${esc(d.formal_version)}</span>` : ''}${d.friendly_version ? `<span class="sp-chip"><b>Friendly:</b> ${esc(d.friendly_version)}</span>` : ''}</div></div>` : ''}
+    ${(d.new_phrases || []).length ? `<div class="row"><span class="k">New phrases</span><div class="sp-chips">${d.new_phrases.map(p => `<span class="sp-chip"><b>${esc(p.phrase)}</b>${p.meaning ? ' &middot; ' + esc(p.meaning) : ''}</span>`).join('')}</div></div>` : ''}
+  </div>`;
+}
+function renderSpeak() {
+  spPaintOpts();
+  const box = $('#sp-chat');
+  box.innerHTML = SP.log.map((m, i) => m.role === 'coach' ? spCoachHtml(m.d)
+    : m.role === 'user' ? `<div class="sp-msg user"><span class="who">You</span><span${spRtl(m.text)}>${esc(m.text)}</span></div>`
+    : `<div class="sp-msg partner"><span class="who">Partner</span>${esc(m.text)}<br><button class="listen say" data-act="sp-say" data-t="${esc(m.text)}" aria-label="Listen"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i>Listen</button></div>`).join('')
+    + (SP.busy ? '<div class="sp-msg partner" aria-label="Thinking"><span class="sp-typing"><i></i><i></i><i></i></span></div>' : '');
+  const last = [...SP.log].reverse().find(m => m.role === 'coach');
+  $('#sp-hint').innerHTML = last && last.d.next_hint && !SP.busy ? `<span class="text-xs text-slate-500">You could say:</span><button class="sp-chip" data-act="sp-hint" data-t="${esc(last.d.next_hint)}">${esc(last.d.next_hint)}</button>` : '';
+  $('#sp-send').disabled = SP.busy;
+  spBoard(); spProgress(); icons();
+  box.scrollTop = box.scrollHeight;
+}
+const spAvg = (a, k) => a.length ? a.reduce((s, m) => s + m[k], 0) / a.length : 0;
+function spPair() {
+  const m = SP.metrics; if (m.length < 2) return null;
+  return { before: m[0], after: m.length >= 3 ? { score: spAvg(m.slice(-2), 'score'), mistakes: spAvg(m.slice(-2), 'mistakes'), literal: spAvg(m.slice(-2), 'literal'), rt: spAvg(m.slice(-2), 'rt') } : m[m.length - 1] };
+}
+function spMetricHtml(label, b, a, higherBetter, unit) {
+  const d = Math.round((a - b) * 10) / 10, good = higherBetter ? d > 0 : d < 0, cls = d === 0 ? 'flat' : good ? 'up' : 'down';
+  const f = (x) => (Math.round(x * 10) / 10) + (unit || '');
+  return `<div class="sp-m"><div class="l">${label}</div><div class="v">${f(b)} <i>&rarr;</i> ${f(a)}</div><div class="d ${cls}">${d === 0 ? 'No change' : (good ? 'Better ' : 'Worse ') + (d > 0 ? '+' : '') + f(d)}</div></div>`;
+}
+function spBoard() {
+  const p = spPair(), el = $('#sp-board');
+  el.innerHTML = p ? `<div class="sp-board">${spMetricHtml('Score /10', p.before.score, p.after.score, true)}${spMetricHtml('Literal translations', p.before.literal, p.after.literal, false)}${spMetricHtml('Mistakes', p.before.mistakes, p.after.mistakes, false)}${spMetricHtml('Reply time', p.before.rt, p.after.rt, false, 's')}</div>` : '<p class="text-sm text-slate-500">Send at least two replies to see how you improve from your first reply to your latest one.</p>';
+}
+function spProgress() {
+  $('#sp-prog').innerHTML = Object.keys(SP_SCN).map(k => {
+    const b = SP.boards[k];
+    return `<div class="sp-prow"><span><b>${SP_SCN[k].title}</b>${b ? `<span class="text-xs text-slate-500"> &middot; ${b.turns} replies &middot; ${esc(b.date)}</span>` : ''}</span>${b ? `<span class="sp-score">${Math.round(b.before.score * 10) / 10} &rarr; ${Math.round(b.after.score * 10) / 10}</span>` : '<span class="text-xs text-slate-500">Not tried yet</span>'}</div>`;
+  }).join('');
+}
+function spMic() {
+  if (!SpeechRec) return toast('Voice input needs Chrome or Edge. You can type instead.', 'info');
+  if (SP.rec) { SP.rec.stop(); return; }
+  stopAllSpeech();
+  const ta = $('#sp-in'), base = ta.value.trim() ? ta.value.trim() + ' ' : '', r = new SpeechRec();
+  r.lang = SP.speechLang; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  r.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; ta.value = (base + t).slice(0, 700); };
+  r.onerror = (e) => { const m = { 'not-allowed': 'Microphone access was blocked. Allow it in the browser address bar, or type instead.', 'no-speech': 'I did not hear anything. Try again closer to the mic.', 'network': 'Voice recognition needs an internet connection.', 'audio-capture': 'No microphone was found.' }[e.error]; if (m) toast(m, 'error', 7000); };
+  r.onend = () => { SP.rec = null; $('#sp-mic').classList.remove('live'); $('#sp-mic').setAttribute('aria-label', 'Speak with the microphone'); };
+  try { r.start(); SP.rec = r; $('#sp-mic').classList.add('live'); $('#sp-mic').setAttribute('aria-label', 'Stop listening'); } catch (e) { SP.rec = null; toast('Could not start the microphone.', 'error'); }
+}
+async function spSend() {
+  const ta = $('#sp-in'), text = ta.value.trim();
+  if (!text || SP.busy) return;
+  if (SP.rec) { try { SP.rec.stop(); } catch (e) { /* ignore */ } }
+  const rt = clamp(Math.round((Date.now() - SP.t0) / 1000), 1, 120);
+  SP.busy = true; SP.log.push({ role: 'user', text }); ta.value = ''; renderSpeak();
+  try {
+    const d = await postJSON('/api/speak-turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario: SP.scenario, user_text: text, history: SP.history, level: cefr, explain_in: SP.explain, model: pickedModel() }) });
+    SP.history.push({ role: 'user', content: text }, { role: 'assistant', content: d.reply });
+    SP.log.push({ role: 'coach', d }, { role: 'partner', text: d.reply });
+    SP.metrics.push({ score: d.score, mistakes: d.mistakes || 0, literal: d.literal_count || 0, rt });
+    SP.t0 = Date.now();
+    SP.busy = false; renderSpeak();
+    if (SP.auto && state.ws === 'speak') speak(d.reply, null);
+  } catch (e) {
+    SP.log.pop(); ta.value = text; toast(e.message, 'error', 9000);
+    SP.busy = false; renderSpeak();
+  }
+}
+function spFinish() {
+  const p = spPair();
+  if (!p) return toast('Send at least two replies first, then save your result.', 'info');
+  SP.boards[SP.scenario] = { before: p.before, after: p.after, turns: SP.metrics.length, date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) };
+  spSave(); spProgress(); toast('Saved. Your progress for this situation is updated.', 'success');
+}
+const _v41ActSp = v41Act;
+v41Act = function (name, el) {
+  switch (name) {
+    case 'sp-scn': if (el.dataset.v !== SP.scenario) { SP.scenario = el.dataset.v; spReset(); spSave(); } return renderSpeak();
+    case 'sp-lang': SP.speechLang = el.dataset.v; spSave(); return spPaintOpts();
+    case 'sp-exp': SP.explain = el.dataset.v; spSave(); return spPaintOpts();
+    case 'sp-auto': SP.auto = el.dataset.v === '1'; if (!SP.auto) stopAllSpeech(); spSave(); return spPaintOpts();
+    case 'sp-mic': return spMic();
+    case 'sp-send': return spSend();
+    case 'sp-say': return el.classList.contains('speaking') ? stopAllSpeech() : speak(el.dataset.t, el);
+    case 'sp-hint': { const ta = $('#sp-in'); ta.value = el.dataset.t; return ta.focus(); }
+    case 'sp-restart': spReset(); return renderSpeak();
+    case 'sp-finish': return spFinish();
+  }
+  return _v41ActSp(name, el);
+};
+$('#sp-in').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); spSend(); } });
+spLoad(); spReset(); window.__sp = true; if (state.ws === 'speak') renderSpeak();
+
 
 </script>
 </body>

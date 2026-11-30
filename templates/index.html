@@ -4841,8 +4841,8 @@ function spPaintOpts() {
   $$('#sp-exp button').forEach(b => b.classList.toggle('active', b.dataset.v === SP.explain));
   $$('#sp-auto button').forEach(b => b.classList.toggle('active', (b.dataset.v === '1') === SP.auto));
   $('#sp-title').textContent = SP_SCN[SP.scenario].title;
-  $('#sp-micnote').textContent = SpeechRec ? 'The mic needs permission in your browser. Pick the language you will speak, press the mic, and send when you are happy with the text.' : 'Voice input works in Chrome or Edge. In this browser, type your sentence instead.';
-  $('#sp-mic').classList.toggle('hidden', !SpeechRec);
+  $('#sp-micnote').textContent = (SpeechRec || SP_CAN_REC) ? (SP.useRec && SP_CAN_REC ? 'Press the mic, speak, press it again to stop. Your voice is transcribed by AI, then check the text and press Send.' : 'The mic needs permission in your browser. Pick the language you will speak, press the mic, and send when you are happy with the text.') : 'Voice input is not supported in this browser. Type your sentence instead.';
+  $('#sp-mic').classList.toggle('hidden', !SpeechRec && !SP_CAN_REC);
 }
 const spRtl = (t) => /[؀-ۿ]/.test(t) ? ' dir="rtl"' : ' dir="auto"';
 function spCoachHtml(d) {
@@ -4891,16 +4891,52 @@ function spProgress() {
     return `<div class="sp-prow"><span><b>${SP_SCN[k].title}</b>${b ? `<span class="text-xs text-slate-500"> &middot; ${b.turns} replies &middot; ${esc(b.date)}</span>` : ''}</span>${b ? `<span class="sp-score">${Math.round(b.before.score * 10) / 10} &rarr; ${Math.round(b.after.score * 10) / 10}</span>` : '<span class="text-xs text-slate-500">Not tried yet</span>'}</div>`;
   }).join('');
 }
+SP.rec2 = null; SP.chunks = [];
+const SP_CAN_REC = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+SP.useRec = !SpeechRec || !!navigator.brave || !!ls.get('nexascholar.sp.rec');   // Brave blocks Google speech: use Whisper instead
+function spMicUi(live, busy) {
+  const m = $('#sp-mic'); m.classList.toggle('live', !!live); m.disabled = !!busy;
+  m.setAttribute('aria-label', live ? 'Stop recording' : 'Speak with the microphone');
+}
 function spMic() {
-  if (!SpeechRec) return toast('Voice input needs Chrome or Edge. You can type instead.', 'info');
-  if (SP.rec) { SP.rec.stop(); return; }
+  if (!SpeechRec && !SP_CAN_REC) return toast('Voice input is not supported in this browser. Please type instead.', 'info');
   stopAllSpeech();
+  if (SP.useRec && SP_CAN_REC) return spRecord();
+  if (SP.rec) { SP.rec.stop(); return; }
   const ta = $('#sp-in'), base = ta.value.trim() ? ta.value.trim() + ' ' : '', r = new SpeechRec();
   r.lang = SP.speechLang; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
   r.onresult = (e) => { let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; ta.value = (base + t).slice(0, 700); };
-  r.onerror = (e) => { const m = { 'not-allowed': 'Microphone access was blocked. Allow it in the browser address bar, or type instead.', 'no-speech': 'I did not hear anything. Try again closer to the mic.', 'network': 'Voice recognition needs an internet connection.', 'audio-capture': 'No microphone was found.' }[e.error]; if (m) toast(m, 'error', 7000); };
-  r.onend = () => { SP.rec = null; $('#sp-mic').classList.remove('live'); $('#sp-mic').setAttribute('aria-label', 'Speak with the microphone'); };
-  try { r.start(); SP.rec = r; $('#sp-mic').classList.add('live'); $('#sp-mic').setAttribute('aria-label', 'Stop listening'); } catch (e) { SP.rec = null; toast('Could not start the microphone.', 'error'); }
+  r.onerror = (e) => {
+    if ((e.error === 'network' || e.error === 'service-not-allowed' || e.error === 'language-not-supported') && SP_CAN_REC) {
+      SP.useRec = true; ls.set('nexascholar.sp.rec', '1'); spPaintOpts();
+      return toast('This browser blocks live voice recognition. Switched to record mode: press the mic, speak, press it again.', 'info', 8000);
+    }
+    const m = { 'not-allowed': 'Microphone access was blocked. Allow it in the browser address bar, or type instead.', 'no-speech': 'I did not hear anything. Try again closer to the mic.', 'network': 'Voice recognition is blocked in this browser. Please type instead.', 'audio-capture': 'No microphone was found.' }[e.error]; if (m) toast(m, 'error', 7000);
+  };
+  r.onend = () => { SP.rec = null; spMicUi(false); };
+  try { r.start(); SP.rec = r; spMicUi(true); } catch (e) { SP.rec = null; toast('Could not start the microphone.', 'error'); }
+}
+async function spRecord() {
+  if (SP.rec2) { try { SP.rec2.stop(); } catch (e) { /* ignore */ } return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { return toast('Microphone access was blocked. Allow it in the browser address bar, or type instead.', 'error', 7000); }
+  const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); SP.chunks = []; SP.rec2 = rec;
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) SP.chunks.push(e.data); };
+  rec.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); clearTimeout(SP.recTimer); SP.rec2 = null;
+    const blob = new Blob(SP.chunks, { type: rec.mimeType || 'audio/webm' }); SP.chunks = [];
+    if (blob.size < 800) { spMicUi(false); return toast('The recording was empty. Press the mic, speak, then press it again.', 'info'); }
+    spMicUi(false, true); const ta = $('#sp-in'), old = ta.placeholder; ta.placeholder = 'Transcribing your voice...';
+    try {
+      const fd = new FormData(); fd.append('audio', blob, 'speech.' + (/mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm')); fd.append('language', SP.speechLang);
+      const d = await postJSON('/api/transcribe', { method: 'POST', body: fd });
+      ta.value = ((ta.value.trim() ? ta.value.trim() + ' ' : '') + d.text).slice(0, 700); ta.focus();
+    } catch (e) { toast(e.message, 'error', 8000); }
+    finally { ta.placeholder = old; spMicUi(false, false); }
+  };
+  rec.start(); spMicUi(true); SP.recTimer = setTimeout(() => { try { rec.stop(); } catch (e) { /* ignore */ } }, 60000);
 }
 async function spSend() {
   const ta = $('#sp-in'), text = ta.value.trim();

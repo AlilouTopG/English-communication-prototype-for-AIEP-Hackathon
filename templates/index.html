@@ -1276,6 +1276,11 @@ button.sp-chip:hover { border-color:#00B4FF; color:var(--text-h); }
 .sp-bar textarea { flex:1; min-height:3.1rem; max-height:9rem; }
 .sp-mic { flex:none; width:3.1rem; height:3.1rem; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid rgba(0,180,255,.55); background:rgba(0,180,255,.14); color:#38BDF8; transition:all .15s; }
 .sp-mic:hover { background:rgba(0,180,255,.26); }
+.sp-mic { position:relative; }
+.sp-mic.live::after { content:""; position:absolute; inset:-6px; border-radius:50%; border:2px solid rgba(239,68,68,.6); transform:scale(calc(1 + var(--lvl,0) * .4)); opacity:calc(.3 + var(--lvl,0) * .7); transition:transform .08s linear, opacity .08s linear; pointer-events:none; }
+.sp-mic.live.heard { background:#16A34A; border-color:#86EFAC; animation:none; }
+.sp-mic.live.heard::after { border-color:rgba(34,197,94,.7); }
+.sp-facts { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; width:100%; }
 .sp-mic.live { background:#EF4444; border-color:#FCA5A5; color:#fff; animation:spPulse 1.2s ease-out infinite; }
 @keyframes spPulse { 0% { box-shadow:0 0 0 0 rgba(239,68,68,.6); } 100% { box-shadow:0 0 0 16px rgba(239,68,68,0); } }
 .sp-board { display:grid; gap:.6rem; grid-template-columns:repeat(4, minmax(0,1fr)); }
@@ -4833,7 +4838,7 @@ const spSave = () => ls.set(SP_KEY, JSON.stringify({ scenario: SP.scenario, spee
 function spReset() {
   if (SP.rec) { try { SP.rec.abort(); } catch (e) { /* ignore */ } }
   SP.log = [{ role: 'partner', text: SP_SCN[SP.scenario].open }]; SP.history = [{ role: 'assistant', content: SP_SCN[SP.scenario].open }];
-  SP.metrics = []; SP.t0 = Date.now(); SP.busy = false;
+  SP.metrics = []; SP.facts = []; SP.t0 = Date.now(); SP.busy = false;
 }
 function spPaintOpts() {
   $$('#sp-scn .sp-card').forEach(b => b.classList.toggle('on', b.dataset.v === SP.scenario));
@@ -4841,21 +4846,22 @@ function spPaintOpts() {
   $$('#sp-exp button').forEach(b => b.classList.toggle('active', b.dataset.v === SP.explain));
   $$('#sp-auto button').forEach(b => b.classList.toggle('active', (b.dataset.v === '1') === SP.auto));
   $('#sp-title').textContent = SP_SCN[SP.scenario].title;
-  $('#sp-micnote').textContent = (SpeechRec || SP_CAN_REC) ? (SP.useRec && SP_CAN_REC ? 'Press the mic, speak, press it again to stop. Your voice is transcribed by AI, then check the text and press Send.' : 'The mic needs permission in your browser. Pick the language you will speak, press the mic, and send when you are happy with the text.') : 'Voice input is not supported in this browser. Type your sentence instead.';
+  $('#sp-micnote').textContent = (SpeechRec || SP_CAN_REC) ? (SP.useRec && SP_CAN_REC ? 'Press the mic and speak. It turns green when it hears you and stops by itself when you pause. Your voice is transcribed by AI, then check the text and press Send.' : 'The mic needs permission in your browser. Pick the language you will speak, press the mic, and send when you are happy with the text.') : 'Voice input is not supported in this browser. Type your sentence instead.';
   $('#sp-mic').classList.toggle('hidden', !SpeechRec && !SP_CAN_REC);
 }
 const spRtl = (t) => /[؀-ۿ]/.test(t) ? ' dir="rtl"' : ' dir="auto"';
 function spCoachHtml(d) {
-  const fixes = (d.corrections || []).map(c => `<div class="sp-fix"><div><span class="from">${esc(c.original)}</span> &rarr; <span class="to">${esc(c.fixed)}</span><span class="kind ${c.kind === 'literal_translation' ? 'lit' : ''}">${esc(SP_KIND[c.kind] || c.kind)}</span></div>${c.why ? `<div${spRtl(c.why)} class="text-[13px] text-slate-400 mt-0.5">${esc(c.why)}</div>` : ''}</div>`).join('');
+  const fixes = (d.corrections || []).map(c => `<div class="sp-fix"><div><span class="from">${esc(c.original)}</span> &rarr; <span class="to">${esc(c.fixed)}</span><span class="kind ${c.kind === 'literal_translation' ? 'lit' : ''}">${esc(SP_KIND[c.kind] || c.kind)}</span></div>${c.why ? `<div${spRtl(c.why)} class="text-[13px] text-slate-400 mt-0.5">${esc(c.why)}</div>` : ''}${c.example ? `<div class="text-[12px] text-sky-300 mt-0.5" dir="auto">e.g. ${esc(c.example)}</div>` : ''}</div>`).join('');
   const lang = { darija: 'Darija', arabic: 'Arabic', french: 'French', mixed: 'Mixed', english: 'English' }[d.detected_input] || d.detected_input;
   return `<div class="sp-coach fade-in">
     <div class="flex items-center justify-between gap-2"><span class="k">Coach &middot; you spoke ${esc(lang)}</span><span class="sp-score" title="How natural and correct your English was">${d.score}/10</span></div>
     ${d.understood_meaning ? `<div class="row"><span class="k">You meant</span><div${spRtl(d.understood_meaning)}>${esc(d.understood_meaning)}</div></div>` : ''}
+    ${d.context_recap ? `<div class="row"><span class="k">Context</span><div${spRtl(d.context_recap)}>${esc(d.context_recap)}</div></div>` : ''}
     <div class="row"><span class="k">Say it like this</span><div class="sp-nat">${esc(d.natural_english)} <button class="listen" data-act="sp-say" data-t="${esc(d.natural_english)}" aria-label="Listen"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></button></div></div>
     ${d.literal_trap ? `<div class="sp-trap"><span class="k">Literal translation trap</span><div${spRtl(d.literal_trap)}>${esc(d.literal_trap)}</div></div>` : ''}
     ${fixes ? `<div class="row"><span class="k">Corrections</span><div class="grid gap-1.5">${fixes}</div></div>` : '<div class="sp-good">No mistakes in your English. Well done!</div>'}
     ${(d.formal_version || d.friendly_version) ? `<div class="row"><span class="k">Other ways to say it</span><div class="sp-chips">${d.formal_version ? `<span class="sp-chip"><b>Formal:</b> ${esc(d.formal_version)}</span>` : ''}${d.friendly_version ? `<span class="sp-chip"><b>Friendly:</b> ${esc(d.friendly_version)}</span>` : ''}</div></div>` : ''}
-    ${(d.new_phrases || []).length ? `<div class="row"><span class="k">New phrases</span><div class="sp-chips">${d.new_phrases.map(p => `<span class="sp-chip"><b>${esc(p.phrase)}</b>${p.meaning ? ' &middot; ' + esc(p.meaning) : ''}</span>`).join('')}</div></div>` : ''}
+    ${(d.new_phrases || []).length ? `<div class="row"><span class="k">New phrases</span><div class="sp-chips">${d.new_phrases.map(p => `<span class="sp-chip"><b>${esc(p.phrase)}</b>${p.meaning ? ' &middot; ' + esc(p.meaning) : ''}${p.example ? `<br><i class="text-slate-400" dir="auto">${esc(p.example)}</i>` : ''}</span>`).join('')}</div></div>` : ''}
   </div>`;
 }
 function renderSpeak() {
@@ -4863,10 +4869,11 @@ function renderSpeak() {
   const box = $('#sp-chat');
   box.innerHTML = SP.log.map((m, i) => m.role === 'coach' ? spCoachHtml(m.d)
     : m.role === 'user' ? `<div class="sp-msg user"><span class="who">You</span><span${spRtl(m.text)}>${esc(m.text)}</span></div>`
-    : `<div class="sp-msg partner"><span class="who">Partner</span>${esc(m.text)}<br><button class="listen say" data-act="sp-say" data-t="${esc(m.text)}" aria-label="Listen"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i>Listen</button></div>`).join('')
+    : `<div class="sp-msg partner"><span class="who">Partner</span>${m.ref ? `<span class="block text-[11px] text-slate-500 mb-0.5" dir="auto">&#8627; ${esc(m.ref)}</span>` : ''}${esc(m.text)}<br><button class="listen say" data-act="sp-say" data-t="${esc(m.text)}" aria-label="Listen"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i>Listen</button></div>`).join('')
     + (SP.busy ? '<div class="sp-msg partner" aria-label="Thinking"><span class="sp-typing"><i></i><i></i><i></i></span></div>' : '');
   const last = [...SP.log].reverse().find(m => m.role === 'coach');
   $('#sp-hint').innerHTML = last && last.d.next_hint && !SP.busy ? `<span class="text-xs text-slate-500">You could say:</span><button class="sp-chip" data-act="sp-hint" data-t="${esc(last.d.next_hint)}">${esc(last.d.next_hint)}</button>` : '';
+  $('#sp-hint').insertAdjacentHTML('beforeend', SP.facts.length ? `<div class="sp-facts"><span class="text-xs text-slate-500">Partner remembers:</span>${SP.facts.map(f => `<span class="sp-chip" dir="auto">${esc(f)}</span>`).join('')}</div>` : '');
   $('#sp-send').disabled = SP.busy;
   spBoard(); spProgress(); icons();
   box.scrollTop = box.scrollHeight;
@@ -4893,10 +4900,50 @@ function spProgress() {
 }
 SP.rec2 = null; SP.chunks = [];
 const SP_CAN_REC = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-SP.useRec = !SpeechRec || !!navigator.brave || !!ls.get('nexascholar.sp.rec');   // Brave blocks Google speech: use Whisper instead
+SP.useRec = SP_CAN_REC && !ls.get('nexascholar.sp.live');   // Whisper + level meter + auto-stop is the default; live browser dictation is the fallback
 function spMicUi(live, busy) {
   const m = $('#sp-mic'); m.classList.toggle('live', !!live); m.disabled = !!busy;
+  if (!live) { m.classList.remove('heard'); m.style.removeProperty('--lvl'); }
   m.setAttribute('aria-label', live ? 'Stop recording' : 'Speak with the microphone');
+}
+const spStatus = (msg) => { $('#sp-micnote').textContent = msg; };
+function spMicError(e) {
+  const n = e && e.name;
+  if (n === 'NotAllowedError' || n === 'SecurityError') return 'Microphone access is blocked. Click the lock icon in the address bar, allow the microphone, then try again.';
+  if (n === 'NotFoundError' || n === 'DevicesNotFoundError') return 'No microphone was found. Plug one in or check your system sound settings.';
+  if (n === 'NotReadableError' || n === 'AbortError') return 'The microphone is busy or unavailable. Close other apps that use it (calls, recorders) and try again.';
+  return 'Could not start the microphone. You can type your sentence instead.';
+}
+async function spOpenStream() {
+  const strong = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, sampleRate: { ideal: 16000 } };
+  try { return await navigator.mediaDevices.getUserMedia({ audio: strong }); }
+  catch (e) { if (e && (e.name === 'OverconstrainedError' || e.name === 'TypeError')) return navigator.mediaDevices.getUserMedia({ audio: true }); throw e; }
+}
+// Voice activity detector: measures the room noise first, then flags real speech and ends the recording after a pause.
+function spVad(stream, cb) {
+  const st = { speech: false, maxRms: 0, clipped: 0 }, AC = window.AudioContext || window.webkitAudioContext;
+  const noVad = () => ({ stats: Object.assign(st, { speech: true, maxRms: 1 }), stop() { /* no Web Audio: skip detection */ } });
+  if (!AC) return noVad();
+  let ctx; try { ctx = new AC(); } catch (e) { return noVad(); }
+  if (ctx.resume) ctx.resume().catch(() => {});
+  const an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize), t0 = performance.now();
+  let floor = 0.006, n = 0, voicedMs = 0, lastVoice = 0, heard = false;
+  const timer = setInterval(() => {
+    an.getFloatTimeDomainData(buf);
+    let sum = 0, pk = 0; for (let i = 0; i < buf.length; i++) { const v = Math.abs(buf[i]); sum += v * v; if (v > pk) pk = v; }
+    const rms = Math.sqrt(sum / buf.length), now = performance.now(), el = now - t0;
+    if (el < 400) { floor = Math.min(0.05, (floor * n + rms) / (n + 1)); n++; }
+    const thr = Math.max(floor * 2.8, 0.018), voiced = el >= 400 && rms > thr;
+    if (rms > st.maxRms) st.maxRms = rms;
+    if (pk >= 0.98) st.clipped++;
+    if (voiced) { voicedMs += 50; lastVoice = now; if (voicedMs >= 150) { heard = true; st.speech = true; } }
+    else if (el >= 400) floor = Math.min(0.05, floor * 0.98 + rms * 0.02);
+    cb.level(Math.min(1, rms / 0.12), heard && now - lastVoice < 600);
+    if (st.speech && now - lastVoice > 1700) cb.silence();
+    else if (!st.speech && el > 7000) cb.nospeech();
+  }, 50);
+  return { stats: st, stop() { clearInterval(timer); try { ctx.close(); } catch (e) { /* ignore */ } } };
 }
 function spMic() {
   if (!SpeechRec && !SP_CAN_REC) return toast('Voice input is not supported in this browser. Please type instead.', 'info');
@@ -4919,24 +4966,37 @@ function spMic() {
 async function spRecord() {
   if (SP.rec2) { try { SP.rec2.stop(); } catch (e) { /* ignore */ } return; }
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  catch (e) { return toast('Microphone access was blocked. Allow it in the browser address bar, or type instead.', 'error', 7000); }
+  try { stream = await spOpenStream(); } catch (e) { return toast(spMicError(e), 'error', 9000); }
+  const track = stream.getAudioTracks()[0];
+  if (!track || track.readyState !== 'live') { stream.getTracks().forEach(t => t.stop()); return toast('The microphone did not start. Check that it is connected and not muted.', 'error', 8000); }
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported(t)) || '';
-  const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); SP.chunks = []; SP.rec2 = rec;
+  const rec = new MediaRecorder(stream, Object.assign(mime ? { mimeType: mime } : {}, { audioBitsPerSecond: 64000 }));
+  SP.chunks = []; SP.rec2 = rec;
+  const m = $('#sp-mic'); let done = false;
+  const stopRec = () => { if (!done) { done = true; try { rec.stop(); } catch (e) { /* ignore */ } } };
+  const vad = spVad(stream, { level: (l, heard) => { m.style.setProperty('--lvl', l.toFixed(2)); m.classList.toggle('heard', heard); }, silence: stopRec, nospeech: stopRec });
   rec.ondataavailable = (e) => { if (e.data && e.data.size) SP.chunks.push(e.data); };
   rec.onstop = async () => {
-    stream.getTracks().forEach(t => t.stop()); clearTimeout(SP.recTimer); SP.rec2 = null;
-    const blob = new Blob(SP.chunks, { type: rec.mimeType || 'audio/webm' }); SP.chunks = [];
-    if (blob.size < 800) { spMicUi(false); return toast('The recording was empty. Press the mic, speak, then press it again.', 'info'); }
+    stream.getTracks().forEach(t => t.stop()); vad.stop(); clearTimeout(SP.recTimer); SP.rec2 = null;
+    const st = vad.stats, blob = new Blob(SP.chunks, { type: rec.mimeType || 'audio/webm' }); SP.chunks = [];
+    spMicUi(false); spPaintOpts();
+    if (!st.speech) return toast(st.maxRms < 0.006 ? 'Your microphone is almost silent. Check that it is not muted, then move closer to it.' : 'I did not hear speech. Press the mic, wait until it turns green while you talk, then pause.', 'info', 8000);
+    if (blob.size < 800) return toast('The recording was empty. Press the mic, speak, then pause.', 'info');
     spMicUi(false, true); const ta = $('#sp-in'), old = ta.placeholder; ta.placeholder = 'Transcribing your voice...';
     try {
-      const fd = new FormData(); fd.append('audio', blob, 'speech.' + (/mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm')); fd.append('language', SP.speechLang);
+      const fd = new FormData(); fd.append('audio', blob, 'speech.' + (/mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm'));
+      fd.append('language', SP.speechLang); fd.append('scenario', SP.scenario);
+      const lp = [...SP.log].reverse().find(x => x.role === 'partner'); fd.append('context', lp ? lp.text : '');
       const d = await postJSON('/api/transcribe', { method: 'POST', body: fd });
       ta.value = ((ta.value.trim() ? ta.value.trim() + ' ' : '') + d.text).slice(0, 700); ta.focus();
+      if (st.clipped > 6) toast('Your voice was a bit loud and may be distorted. Move the mic a little further away.', 'info', 7000);
+      else if (st.maxRms < 0.04) toast('Your voice was quiet. Speak a little louder or closer to the mic for better accuracy.', 'info', 7000);
     } catch (e) { toast(e.message, 'error', 8000); }
     finally { ta.placeholder = old; spMicUi(false, false); }
   };
-  rec.start(); spMicUi(true); SP.recTimer = setTimeout(() => { try { rec.stop(); } catch (e) { /* ignore */ } }, 60000);
+  track.onended = stopRec;
+  rec.start(250); spMicUi(true); spStatus('Listening... speak now. The ring turns green when I hear you, and I stop by myself when you pause.');
+  SP.recTimer = setTimeout(stopRec, 60000);
 }
 async function spSend() {
   const ta = $('#sp-in'), text = ta.value.trim();
@@ -4945,9 +5005,10 @@ async function spSend() {
   const rt = clamp(Math.round((Date.now() - SP.t0) / 1000), 1, 120);
   SP.busy = true; SP.log.push({ role: 'user', text }); ta.value = ''; renderSpeak();
   try {
-    const d = await postJSON('/api/speak-turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario: SP.scenario, user_text: text, history: SP.history, level: cefr, explain_in: SP.explain, model: pickedModel() }) });
+    const d = await postJSON('/api/speak-turn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scenario: SP.scenario, user_text: text, history: SP.history, level: cefr, explain_in: SP.explain, facts: SP.facts, model: pickedModel() }) });
     SP.history.push({ role: 'user', content: text }, { role: 'assistant', content: d.reply });
-    SP.log.push({ role: 'coach', d }, { role: 'partner', text: d.reply });
+    SP.facts = Array.isArray(d.facts) ? d.facts : SP.facts;
+    SP.log.push({ role: 'coach', d }, { role: 'partner', text: d.reply, ref: d.picked_up || '' });
     SP.metrics.push({ score: d.score, mistakes: d.mistakes || 0, literal: d.literal_count || 0, rt });
     SP.t0 = Date.now();
     SP.busy = false; renderSpeak();
